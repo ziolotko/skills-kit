@@ -1,0 +1,22 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  scripts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run every script test
+        run: |
+          python3 --version
+          for test in core/skills/*/scripts/test_*.py; do
+            echo "== $test"
+            python3 -I "$test"
+          done

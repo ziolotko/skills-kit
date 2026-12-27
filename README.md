@@ -1,5 +1,7 @@
 # Skills Kit
 
+[![tests](https://github.com/ziolotko/skills-kit/actions/workflows/tests.yml/badge.svg)](https://github.com/ziolotko/skills-kit/actions/workflows/tests.yml)
+
 A Claude Code plugin with the skills I share between my projects. The main one is a **code review by AI agents that I test like any other code**: it has known answers to find, a score, and a price in tokens.
 
 I'm an iOS developer. I built it for my own app, so the first packs are Swift and MVVM, but the core knows no language.
