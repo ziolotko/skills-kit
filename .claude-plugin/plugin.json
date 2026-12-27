@@ -4,5 +4,6 @@
   "author": { "name": "Olena Zola" },
   "license": "MIT",
   "skills": ["./core/skills"],
+  "hooks": "./core/hooks.json",
   "agents": ["./core/agents/reviewer.md", "./core/agents/skeptic.md", "./core/agents/advisor.md"]
 }

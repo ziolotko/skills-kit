@@ -30,6 +30,7 @@ Add `--team` for `deep`, and for a **finished feature** (the author says it is d
 - **Exit 2, `STOP`**: show the author the message and stop. When `kit.json` is missing, offer the setup skill.
 - **Exit 3, `DIDN'T RUN`**: a tool couldn't start. Go on, but name it before starting and in the report: its silence is not clean code.
 - **Exit 4, `UNEXPECTED: nobody reads …`**: don't start. Ask which lens reads those files, or whether they belong in `unread` in `kit.json`.
+- **`RULES OUTDATED`, `EDITED` or `LINKED`**: go on, and name it in the report with what to do. Don't refresh anything yourself. An edit is the author's call: move it to the kit, or delete the copy so that setup brings the kit's back.
 - **`nothing to review`**: say so and stop.
 - A tool that ends with an error and no lines may have crashed: look in `.scope/all.tools.txt`.
 

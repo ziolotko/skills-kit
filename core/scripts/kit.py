@@ -21,7 +21,11 @@ A project chooses in `.claude/kit.json`:
   ignore  path prefixes a review skips
   unread  more globs of files no reviewer reads
   docs    folders where the documents a lens names may be (default: the root and `docs`)
+
+The packs' rules are copied into the project, as `.claude/rules/<pack>/`: Claude Code never loads a rule with `paths`
+through a link that leads out of the project. `Project.rule_copies()` says how each copy stands.
 """
+import hashlib
 import json
 import pathlib
 import re
@@ -29,6 +33,9 @@ import re
 KIT = pathlib.Path(__file__).resolve().parents[2]
 SETTINGS = ".claude/kit.json"
 CORE = "core"
+RULES = ".claude/rules"
+# Beside a pack's copied rules: the hash of each file as it was copied. It tells a newer kit from an edit made here.
+RECORD = ".from-kit.json"
 PACK_FIELDS = {"description", "detect", "ask", "needs", "extensions", "ignore", "unread", "declares", "tools"}
 SETTINGS_FIELDS = {"packs", "tools", "ignore", "unread", "docs"}
 TOOL_FIELDS = {"files", "skips", "run", "fix"}
@@ -106,7 +113,7 @@ def with_needs(names: "list[str]", kit: pathlib.Path = KIT) -> "list[str]":
 
 
 def source() -> pathlib.Path:
-    """The kit's own folder. An installed plugin is a copy that moves with every version: no place to link to."""
+    """The kit's own folder. An installed plugin is a copy that moves with every version: no place to write to."""
     if "cache" not in KIT.parts:
         return KIT
     cache = pathlib.Path(*KIT.parts[:KIT.parts.index("cache", KIT.parts.index("plugins")) + 1])
@@ -119,6 +126,26 @@ def source() -> pathlib.Path:
     if not (folder / CORE / "pack.json").is_file():
         raise KitError(f"the kit isn't in {folder} any more")
     return folder
+
+
+def fingerprint(file: pathlib.Path) -> "str | None":
+    return hashlib.sha256(file.read_bytes()).hexdigest() if file.is_file() else None
+
+
+def read_record(folder: pathlib.Path) -> "dict[str, str]":
+    try:
+        content = json.loads((folder / RECORD).read_text())
+    except FileNotFoundError:
+        return {}
+    except (OSError, json.JSONDecodeError) as error:
+        raise KitError(f"can't read {folder / RECORD}: {error}")
+    if not isinstance(content, dict):
+        raise KitError(f"{folder / RECORD} must hold an object")
+    # Setup deletes files by these names, so a path to somewhere else must not get in.
+    strange = [name for name in content if pathlib.PurePath(name).name != name or not name.endswith(".md")]
+    if strange:
+        raise KitError(f"{folder / RECORD}: {strange[0]} isn't the name of a rule file")
+    return content
 
 
 class Project:
@@ -136,6 +163,35 @@ class Project:
         """A list field of every pack, then of the project."""
         values = [value for pack in self.packs.values() for value in pack.get(field, [])]
         return values + (self.settings.get(field, []) if field in SETTINGS_FIELDS else [])
+
+    def rule_copies(self) -> "dict[str, str]":
+        """Every rule file the packs bring, as `<pack>/<file>`, and how its copy in the project stands:
+
+        same      as in the kit
+        outdated  the kit has changed it, added it or dropped it, or the copy is gone
+        edited    changed here, so it is never overwritten
+        linked    behind a link, where Claude Code doesn't load it
+        """
+        copies = {}
+        for pack in self.pack_names:
+            ours, theirs = self.kit / pack / "rules", self.root / RULES / pack
+            names = {file.name for file in ours.glob("*.md")}
+            if theirs.is_symlink():
+                copies.update({f"{pack}/{name}": "linked" for name in sorted(names)})
+                continue
+            record = read_record(theirs)
+            for name in sorted(names | set(record)):
+                there, wanted = fingerprint(theirs / name), fingerprint(ours / name)
+                if (theirs / name).is_symlink():
+                    state = "edited"
+                elif there == wanted:
+                    state = "same"
+                elif there is None or there == record.get(name):
+                    state = "outdated"
+                else:
+                    state = "edited"
+                copies[f"{pack}/{name}"] = state
+        return copies
 
     def tools(self) -> "dict[str, dict]":
         """Every tool that is on. A later pack, and then the project, changes only the fields it names."""

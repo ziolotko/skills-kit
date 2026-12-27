@@ -146,6 +146,19 @@ class PrepareTests(unittest.TestCase):
         (self.root / ".claude/kit.json").unlink()
         self.assertIn("setup skill", self.prepare("all", status=2))
 
+    def test_copied_rules_are_not_reviewed_and_old_ones_are_named(self) -> None:
+        self.put(self.root, ".claude/rules/lang/style.md", (self.kit / "lang/rules/style.md").read_text())
+        self.put(self.root, ".claude/rules/lang/.from-kit.json", "{}")
+        self.put(self.root, ".claude/rules/arch/layers.md", "CHANGED HERE\n")
+        self.put(self.root, ".claude/rules/own.md", "OWN\n")
+        said = self.prepare("all", "--team")
+        self.assertIn("RULES EDITED: arch/layers.md:", said)
+        self.assertNotIn("RULES OUTDATED", said)
+        self.assertIn(".claude/rules/own.md", self.desk("docs.txt"))
+        self.assertNotIn(".claude/rules/lang", self.desk("docs.txt"))
+        (self.root / ".claude/rules/lang/style.md").unlink()
+        self.assertIn("RULES OUTDATED: lang/style.md:", self.prepare("all"))
+
     def test_a_file_without_a_reader_stops_the_review(self) -> None:
         self.put(self.root, "data.json", "{}")
         self.assertIn("UNEXPECTED: nobody reads data.json", self.prepare("all", status=4))

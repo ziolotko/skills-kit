@@ -79,7 +79,7 @@ There is also a small regression set for the review itself: [27 cases](swift-mvv
 | Skill | What it does |
 |---|---|
 | [`/sk:review`](core/skills/review/SKILL.md) | reviews changes, chosen files or the whole project |
-| [`/sk:setup`](core/skills/setup/SKILL.md) | connects a project: finds its stack, picks the packs, checks what is missing |
+| [`/sk:setup`](core/skills/setup/SKILL.md) | connects a project: finds its stack, picks the packs, brings in their rules, checks what is missing |
 | [`/sk:create`](core/skills/create/SKILL.md) | makes a new skill, but first asks for proof that it is needed |
 
 `review` is the one I have measured. `setup` and `create` are newer: their scripts have tests, but I have used them little so far.
@@ -131,7 +131,9 @@ What differs in one project stays in that project, in `.claude/kit.json`:
 }
 ```
 
-Its own rules live in `.claude/rules/`, its own lenses in `.claude/review/lenses/`. How to change the kit itself: [CONTRIBUTING.md](CONTRIBUTING.md).
+The packs' rules are copied to `.claude/rules/<pack>/`, so Claude also reads them while it writes code. They are like build output: each session start brings them up to the kit, git doesn't see them, and one edited in the project is reported, never overwritten.
+
+The project's own rules live beside them in `.claude/rules/`, its own lenses in `.claude/review/lenses/`. How to change the kit itself: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 The rules mention `Kit…` packages. Those are my own shared Swift packages, and they aren't part of this repository.
 

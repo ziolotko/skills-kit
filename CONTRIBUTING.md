@@ -6,6 +6,7 @@
 - **A new skill**: `/sk:create`. It lands in `core/skills/`, in `<pack>/skills/` when only that stack needs it, or in the project. A skill never reaches into another skill's folder; a script two skills need moves to `core/scripts/`.
 - **A lens** named like a pack's adds to it, or replaces it with `replaces: [true]`.
 - **The review keeps reading past the same kind of problem**: a line in the lens's `## Walk`. A script finds every such place, and the reviewer answers a question at each.
+- **A rule is changed here**, never in a project's `.claude/rules/<pack>/`. Those are copies, refreshed when a session starts ([`core/hooks.json`](core/hooks.json)): Claude Code doesn't load rules with `paths` through a link out of the project.
 - **After a script changes**: run every test.
 
   ```bash

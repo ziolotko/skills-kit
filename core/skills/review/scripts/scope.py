@@ -5,7 +5,7 @@ import pathlib
 import re
 import subprocess
 
-from kit import KitError, Project
+from kit import RECORD, RULES, KitError, Project
 
 MARKER = ".claude/review/.last-review"
 WORK = ".claude/review/.scope"
@@ -18,14 +18,17 @@ def git(root: pathlib.Path, *arguments: str) -> "subprocess.CompletedProcess[str
 
 
 def filtered(project: Project, files: "list[str]") -> "list[str]":
-    """The files of a type some pack reviews, outside ignored folders and prefixes."""
+    """The files of a type some pack reviews, outside ignored folders and prefixes. Copies are reviewed in the kit."""
     extensions = tuple(f".{extension}" for extension in project.joined("extensions"))
     folders = {name for pack in project.packs.values() for name in pack.get("ignore", [])}
+    copies = {f"{RULES}/{copy}" for copy in project.rule_copies()}
+    copies |= {f"{RULES}/{pack}/{RECORD}" for pack in project.pack_names}
     prefixes = [prefix.rstrip("/") for prefix in [WORK, MARKER, *project.settings.get("ignore", [])]]
     return sorted(
         file
         for file in set(files)
         if file.endswith(extensions)
+        and file not in copies
         and not folders & set(pathlib.PurePosixPath(file).parts[:-1])
         and not any(file == prefix or file.startswith(prefix + "/") for prefix in prefixes)
     )

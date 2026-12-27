@@ -42,6 +42,12 @@ GUIDE_BYTES = 60_000
 LENS_LINES = 30
 WALK_LINE = 120
 REPORT_LINES = 5
+# Reviewers read the kit's rules; whoever writes code here reads the project's copies.
+COPIES = {
+    "outdated": "the kit has newer ones; a new session or the setup skill refreshes them",
+    "edited": "changed in this project, and reviewers don't see the change",
+    "linked": "Claude Code doesn't load them through a link; the setup skill makes copies",
+}
 
 
 def size_of(project: Project, files: "list[str]") -> int:
@@ -183,6 +189,11 @@ def prepare(project: Project, options: argparse.Namespace) -> int:
 
     print(f"packs: {', '.join(project.pack_names)}")
     print(f"scope: {len(scope)} files, {origin}")
+    copies = project.rule_copies()
+    for state, meaning in COPIES.items():
+        names = [copy for copy, found in copies.items() if found == state]
+        if names:
+            print(f"RULES {state.upper()}: {', '.join(names)}: {meaning}")
     if deleted:
         print(f"deleted, look for what still uses them: {', '.join(deleted)}")
 

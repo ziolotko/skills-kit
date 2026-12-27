@@ -22,7 +22,7 @@ the reviewer noticing it. Each item is one line; without a glob it looks in the 
 import pathlib
 import re
 
-from kit import CORE, KitError, Project, matcher
+from kit import CORE, RULES, KitError, Project, matcher
 
 FIELD = re.compile(r"^([a-z-]+):\s*(.*)$")
 FIELDS = {
@@ -113,10 +113,14 @@ def load(project: Project) -> "dict[str, Lens]":
 
 
 def own_rules(project: Project) -> "list[pathlib.Path]":
-    """The project's own rule files; the packs' rules are only linked there."""
-    folder = project.root / ".claude/rules"
+    """The project's own rule files, without the copies of the packs' rules."""
+    folder, copies = project.root / RULES, project.rule_copies()
     # `rglob` doesn't follow linked folders in the Python versions we support; make sure of it.
-    return sorted(file for file in folder.rglob("*.md") if project.kit not in file.resolve().parents)
+    return sorted(
+        file
+        for file in folder.rglob("*.md")
+        if file.relative_to(folder).as_posix() not in copies and project.kit not in file.resolve().parents
+    )
 
 
 def rule_files(project: Project, lenses: "list[Lens]") -> "list[pathlib.Path]":
