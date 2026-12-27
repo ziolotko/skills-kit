@@ -1,0 +1,6 @@
+{
+  "description": "What every project gets: the review, the setup, the docs and product lenses",
+  "extensions": ["md", "json", "yml", "yaml", "sh"],
+  "ignore": [".git", "node_modules", "__pycache__"],
+  "unread": ["openspec/**/.openspec.yaml"]
+}

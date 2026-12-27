@@ -1,0 +1,11 @@
+{
+  "description": "MVVM with clients from swift-dependencies, in packages for Domain, Presentation and Features",
+  "needs": ["swift"],
+  "ask": "Is the app built as MVVM: a ViewModel per screen, and clients injected with swift-dependencies?",
+  "tools": {
+    "dependencies": {
+      "files": ["**/*.swift"],
+      "run": ["python3", "-I", "{kit}/swift-mvvm/tools/check-dependencies.py", "{files}"]
+    }
+  }
+}

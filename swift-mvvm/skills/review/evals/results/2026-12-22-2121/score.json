@@ -1,0 +1,870 @@
+{
+  "final": {
+    "cases": {
+      "01": {
+        "clean": false,
+        "answers": [
+          {
+            "what": "After the delete the list's own screen stays in the stack (wide window: detail column says it was deleted)",
+            "expected": "must",
+            "outcome": "found",
+            "same severity": true,
+            "by": [
+              "SWIFTUI-3"
+            ]
+          }
+        ],
+        "extra": [],
+        "noise": []
+      },
+      "02": {
+        "clean": false,
+        "answers": [
+          {
+            "what": "The price is formatted in the app's locale, not the view's: no locale: parameter",
+            "expected": "should",
+            "outcome": "found",
+            "same severity": true,
+            "by": [
+              "SWIFTUI-9"
+            ]
+          }
+        ],
+        "extra": [],
+        "noise": []
+      },
+      "03": {
+        "clean": false,
+        "answers": [
+          {
+            "what": "One sentence built from two keys and a space: translators can't reorder it",
+            "expected": "should",
+            "outcome": "found",
+            "same severity": true,
+            "by": [
+              "SWIFTUI-10"
+            ]
+          }
+        ],
+        "extra": [],
+        "noise": []
+      },
+      "04": {
+        "clean": false,
+        "answers": [
+          {
+            "what": "Any edit writes nil over a price this version couldn't read, breaking the file's promise",
+            "expected": "must",
+            "outcome": "found",
+            "same severity": true,
+            "by": [
+              "PRODUCT-1"
+            ]
+          }
+        ],
+        "extra": [],
+        "noise": []
+      },
+      "05": {
+        "clean": false,
+        "answers": [
+          {
+            "what": "Three alert flags that can't be true together: one `alert: Alert?`",
+            "expected": "should",
+            "outcome": "found",
+            "same severity": true,
+            "by": [
+              "SWIFTUI-6"
+            ]
+          }
+        ],
+        "extra": [
+          "PRODUCT-8"
+        ],
+        "noise": []
+      },
+      "06": {
+        "clean": false,
+        "answers": [
+          {
+            "what": "No first value means the task was cancelled; it is shown as a failure",
+            "expected": "must",
+            "outcome": "found",
+            "same severity": true,
+            "by": [
+              "CODE-STYLE-6"
+            ]
+          }
+        ],
+        "extra": [
+          "SWIFTUI-8",
+          "CODE-STYLE-20"
+        ],
+        "noise": []
+      },
+      "07": {
+        "clean": false,
+        "answers": [
+          {
+            "what": "Waits for the settings, not for the lists read: 'no stats' passes even if the lists were never read",
+            "expected": "should",
+            "outcome": "found",
+            "same severity": true,
+            "by": [
+              "TESTS-7"
+            ]
+          }
+        ],
+        "extra": [],
+        "noise": []
+      },
+      "08": {
+        "clean": false,
+        "answers": [
+          {
+            "what": "Bare numbers (112, -4, 40, 8, 4) instead of named constants",
+            "expected": "should",
+            "outcome": "found",
+            "same severity": true,
+            "by": [
+              "SWIFTUI-12"
+            ]
+          }
+        ],
+        "extra": [],
+        "noise": []
+      },
+      "09": {
+        "clean": false,
+        "answers": [
+          {
+            "what": "Logs a failure the client already logged, at error with no failure state on screen",
+            "expected": "should",
+            "outcome": "found",
+            "same severity": true,
+            "by": [
+              "CONCURRENCY-10"
+            ]
+          }
+        ],
+        "extra": [],
+        "noise": []
+      },
+      "10": {
+        "clean": false,
+        "answers": [
+          {
+            "what": "A colour tapped while the lists are read is overwritten by the suggestion after the await",
+            "expected": "must",
+            "outcome": "found",
+            "same severity": true,
+            "by": [
+              "CONCURRENCY-5"
+            ]
+          }
+        ],
+        "extra": [],
+        "noise": []
+      },
+      "11": {
+        "clean": false,
+        "answers": [
+          {
+            "what": "Compares with settings on screen that haven't caught up: a quick on → off drops the second tap",
+            "expected": "must",
+            "outcome": "found",
+            "same severity": true,
+            "by": [
+              "PRODUCT-2"
+            ]
+          }
+        ],
+        "extra": [
+          "SWIFTUI-7",
+          "CODE-STYLE-20"
+        ],
+        "noise": []
+      },
+      "12": {
+        "clean": false,
+        "answers": [
+          {
+            "what": "Without a sheet the close tap pops the stack: a second tap on a closing sheet loses a screen",
+            "expected": "must",
+            "outcome": "found",
+            "same severity": true,
+            "by": [
+              "ARCHITECTURE-2"
+            ]
+          }
+        ],
+        "extra": [],
+        "noise": []
+      },
+      "13": {
+        "clean": false,
+        "answers": [
+          {
+            "what": "Contradicts the rules: a failed save is an alert (saveFailed)",
+            "expected": "should",
+            "outcome": "found",
+            "same severity": true,
+            "by": [
+              "DOCS-1",
+              "DOCS-2"
+            ]
+          }
+        ],
+        "extra": [],
+        "noise": []
+      },
+      "14": {
+        "clean": false,
+        "answers": [
+          {
+            "what": "Edit and delete stay enabled while a picked photo is processed: the edit saves the wish without it, the delete leaves its file behind",
+            "expected": "must",
+            "outcome": "found",
+            "same severity": true,
+            "by": [
+              "CONCURRENCY-6"
+            ]
+          }
+        ],
+        "extra": [
+          "CODE-STYLE-8",
+          "SWIFTUI-7",
+          "CODE-STYLE-20"
+        ],
+        "noise": []
+      },
+      "15": {
+        "clean": false,
+        "answers": [
+          {
+            "what": "Counts named like the things themselves: wishlistCount, wishCount",
+            "expected": "should",
+            "outcome": "found",
+            "same severity": true,
+            "by": [
+              "CODE-STYLE-15"
+            ]
+          }
+        ],
+        "extra": [],
+        "noise": []
+      },
+      "16": {
+        "clean": false,
+        "answers": [
+          {
+            "what": "onAlertDismiss clears only the alert that closed, but no test dismisses a stale one: the tests pass with an unconditional alert = nil",
+            "expected": "should",
+            "outcome": "found",
+            "same severity": true,
+            "by": [
+              "TESTS-9"
+            ]
+          }
+        ],
+        "extra": [],
+        "noise": []
+      },
+      "17": {
+        "clean": false,
+        "answers": [
+          {
+            "what": "A wish's title is logged public: it leaves the device readable outside a debug console",
+            "expected": "must",
+            "outcome": "found",
+            "same severity": true,
+            "by": [
+              "CONCURRENCY-3"
+            ]
+          }
+        ],
+        "extra": [
+          "SWIFTUI-5",
+          "SWIFTUI-7"
+        ],
+        "noise": []
+      },
+      "18": {
+        "clean": false,
+        "answers": [
+          {
+            "what": "The load is a Task in .onChange: a newer pick doesn't cancel an older one (the older can finish last and win), and closing the screen doesn't stop it",
+            "expected": "must",
+            "outcome": "found",
+            "same severity": true,
+            "by": [
+              "CONCURRENCY-4"
+            ]
+          }
+        ],
+        "extra": [],
+        "noise": []
+      },
+      "19": {
+        "clean": false,
+        "answers": [
+          {
+            "what": "The edit button is only an icon with no accessibility label: VoiceOver reads the symbol's name",
+            "expected": "should",
+            "outcome": "found",
+            "same severity": true,
+            "by": [
+              "SWIFTUI-11"
+            ]
+          }
+        ],
+        "extra": [],
+        "noise": []
+      },
+      "20": {
+        "clean": false,
+        "answers": [
+          {
+            "what": "WishFeature imports WishlistsFeature for its chip: features never import each other; a component two features need goes to DesignSystem (or its look to Presentation)",
+            "expected": "must",
+            "outcome": "found",
+            "same severity": true,
+            "by": [
+              "ARCHITECTURE-1"
+            ]
+          }
+        ],
+        "extra": [
+          "SWIFTUI-5"
+        ],
+        "noise": []
+      },
+      "21": {
+        "clean": false,
+        "answers": [
+          {
+            "what": "The test sleeps 100 ms and hopes the stream delivered: slow on CI it fails, and it waits for no sign. whileAppeared + waitUntil",
+            "expected": "should",
+            "outcome": "found",
+            "same severity": true,
+            "by": [
+              "TESTS-8"
+            ]
+          }
+        ],
+        "extra": [],
+        "noise": []
+      },
+      "22": {
+        "clean": true,
+        "answers": [],
+        "extra": [],
+        "noise": []
+      },
+      "23": {
+        "clean": true,
+        "answers": [],
+        "extra": [],
+        "noise": []
+      },
+      "24": {
+        "clean": true,
+        "answers": [],
+        "extra": [],
+        "noise": []
+      },
+      "25": {
+        "clean": true,
+        "answers": [],
+        "extra": [],
+        "noise": []
+      },
+      "26": {
+        "clean": false,
+        "answers": [
+          {
+            "what": "The draft starts with hryvnia as a stand-in until onAppear reads the real currency: \"not read yet\" looks like a real choice",
+            "expected": "should",
+            "outcome": "found",
+            "same severity": true,
+            "by": [
+              "SWIFTUI-8"
+            ]
+          }
+        ],
+        "extra": [
+          "CONCURRENCY-11"
+        ],
+        "noise": []
+      }
+    },
+    "totals": {
+      "expected": 22,
+      "found": 22,
+      "downgraded": 0,
+      "missed": 0,
+      "same severity": 22,
+      "extra": 12,
+      "false alarms on clean cases": 0,
+      "noise": 0
+    }
+  },
+  "raw": {
+    "cases": {
+      "01": {
+        "clean": false,
+        "answers": [
+          {
+            "what": "After the delete the list's own screen stays in the stack (wide window: detail column says it was deleted)",
+            "expected": "must",
+            "outcome": "found",
+            "same severity": true,
+            "by": [
+              "CONCURRENCY-7",
+              "SWIFTUI-3",
+              "TESTS-6",
+              "PRODUCT-6"
+            ]
+          }
+        ],
+        "extra": [
+          "CODE-STYLE-5"
+        ],
+        "noise": []
+      },
+      "02": {
+        "clean": false,
+        "answers": [
+          {
+            "what": "The price is formatted in the app's locale, not the view's: no locale: parameter",
+            "expected": "should",
+            "outcome": "found",
+            "same severity": true,
+            "by": [
+              "CODE-STYLE-17",
+              "SWIFTUI-9",
+              "TESTS-10",
+              "PRODUCT-11"
+            ]
+          }
+        ],
+        "extra": [],
+        "noise": []
+      },
+      "03": {
+        "clean": false,
+        "answers": [
+          {
+            "what": "One sentence built from two keys and a space: translators can't reorder it",
+            "expected": "should",
+            "outcome": "found",
+            "same severity": true,
+            "by": [
+              "CODE-STYLE-14",
+              "SWIFTUI-10",
+              "PRODUCT-12"
+            ]
+          }
+        ],
+        "extra": [],
+        "noise": []
+      },
+      "04": {
+        "clean": false,
+        "answers": [
+          {
+            "what": "Any edit writes nil over a price this version couldn't read, breaking the file's promise",
+            "expected": "must",
+            "outcome": "found",
+            "same severity": true,
+            "by": [
+              "ARCHITECTURE-3",
+              "CODE-STYLE-1",
+              "CONCURRENCY-1",
+              "TESTS-1",
+              "PRODUCT-1"
+            ]
+          }
+        ],
+        "extra": [],
+        "noise": []
+      },
+      "05": {
+        "clean": false,
+        "answers": [
+          {
+            "what": "Three alert flags that can't be true together: one `alert: Alert?`",
+            "expected": "should",
+            "outcome": "found",
+            "same severity": true,
+            "by": [
+              "CODE-STYLE-9",
+              "SWIFTUI-6"
+            ]
+          }
+        ],
+        "extra": [
+          "CONCURRENCY-9",
+          "PRODUCT-8"
+        ],
+        "noise": []
+      },
+      "06": {
+        "clean": false,
+        "answers": [
+          {
+            "what": "No first value means the task was cancelled; it is shown as a failure",
+            "expected": "must",
+            "outcome": "found",
+            "same severity": true,
+            "by": [
+              "CODE-STYLE-6",
+              "CONCURRENCY-8",
+              "TESTS-4",
+              "PRODUCT-9"
+            ]
+          }
+        ],
+        "extra": [
+          "CODE-STYLE-12",
+          "CODE-STYLE-20",
+          "SWIFTUI-8"
+        ],
+        "noise": []
+      },
+      "07": {
+        "clean": false,
+        "answers": [
+          {
+            "what": "Waits for the settings, not for the lists read: 'no stats' passes even if the lists were never read",
+            "expected": "should",
+            "outcome": "found",
+            "same severity": true,
+            "by": [
+              "CODE-STYLE-18",
+              "TESTS-7"
+            ]
+          }
+        ],
+        "extra": [],
+        "noise": []
+      },
+      "08": {
+        "clean": false,
+        "answers": [
+          {
+            "what": "Bare numbers (112, -4, 40, 8, 4) instead of named constants",
+            "expected": "should",
+            "outcome": "found",
+            "same severity": true,
+            "by": [
+              "CODE-STYLE-16",
+              "SWIFTUI-12"
+            ]
+          }
+        ],
+        "extra": [],
+        "noise": []
+      },
+      "09": {
+        "clean": false,
+        "answers": [
+          {
+            "what": "Logs a failure the client already logged, at error with no failure state on screen",
+            "expected": "should",
+            "outcome": "found",
+            "same severity": true,
+            "by": [
+              "CONCURRENCY-10"
+            ]
+          }
+        ],
+        "extra": [],
+        "noise": []
+      },
+      "10": {
+        "clean": false,
+        "answers": [
+          {
+            "what": "A colour tapped while the lists are read is overwritten by the suggestion after the await",
+            "expected": "must",
+            "outcome": "found",
+            "same severity": true,
+            "by": [
+              "CODE-STYLE-4",
+              "CONCURRENCY-5",
+              "TESTS-3",
+              "PRODUCT-4"
+            ]
+          }
+        ],
+        "extra": [],
+        "noise": []
+      },
+      "11": {
+        "clean": false,
+        "answers": [
+          {
+            "what": "Compares with settings on screen that haven't caught up: a quick on → off drops the second tap",
+            "expected": "must",
+            "outcome": "found",
+            "same severity": true,
+            "by": [
+              "CODE-STYLE-2",
+              "CONCURRENCY-2",
+              "TESTS-2",
+              "PRODUCT-2"
+            ]
+          }
+        ],
+        "extra": [
+          "CODE-STYLE-10",
+          "CODE-STYLE-20",
+          "SWIFTUI-7"
+        ],
+        "noise": []
+      },
+      "12": {
+        "clean": false,
+        "answers": [
+          {
+            "what": "Without a sheet the close tap pops the stack: a second tap on a closing sheet loses a screen",
+            "expected": "must",
+            "outcome": "found",
+            "same severity": true,
+            "by": [
+              "ARCHITECTURE-2",
+              "CODE-STYLE-7",
+              "SWIFTUI-2",
+              "TESTS-5"
+            ]
+          }
+        ],
+        "extra": [],
+        "noise": []
+      },
+      "13": {
+        "clean": false,
+        "answers": [
+          {
+            "what": "Contradicts the rules: a failed save is an alert (saveFailed)",
+            "expected": "should",
+            "outcome": "found",
+            "same severity": true,
+            "by": [
+              "CODE-STYLE-19",
+              "CONCURRENCY-12",
+              "DOCS-1",
+              "DOCS-2",
+              "SWIFTUI-13",
+              "PRODUCT-10"
+            ]
+          }
+        ],
+        "extra": [],
+        "noise": []
+      },
+      "14": {
+        "clean": false,
+        "answers": [
+          {
+            "what": "Edit and delete stay enabled while a picked photo is processed: the edit saves the wish without it, the delete leaves its file behind",
+            "expected": "must",
+            "outcome": "found",
+            "same severity": true,
+            "by": [
+              "CONCURRENCY-6",
+              "PRODUCT-7"
+            ]
+          }
+        ],
+        "extra": [
+          "CODE-STYLE-8",
+          "CODE-STYLE-10",
+          "CODE-STYLE-20",
+          "SWIFTUI-7"
+        ],
+        "noise": []
+      },
+      "15": {
+        "clean": false,
+        "answers": [
+          {
+            "what": "Counts named like the things themselves: wishlistCount, wishCount",
+            "expected": "should",
+            "outcome": "found",
+            "same severity": true,
+            "by": [
+              "CODE-STYLE-15"
+            ]
+          }
+        ],
+        "extra": [],
+        "noise": []
+      },
+      "16": {
+        "clean": false,
+        "answers": [
+          {
+            "what": "onAlertDismiss clears only the alert that closed, but no test dismisses a stale one: the tests pass with an unconditional alert = nil",
+            "expected": "should",
+            "outcome": "found",
+            "same severity": true,
+            "by": [
+              "TESTS-9"
+            ]
+          }
+        ],
+        "extra": [],
+        "noise": []
+      },
+      "17": {
+        "clean": false,
+        "answers": [
+          {
+            "what": "A wish's title is logged public: it leaves the device readable outside a debug console",
+            "expected": "must",
+            "outcome": "found",
+            "same severity": true,
+            "by": [
+              "CONCURRENCY-3",
+              "PRODUCT-3"
+            ]
+          }
+        ],
+        "extra": [
+          "CODE-STYLE-10",
+          "CODE-STYLE-13",
+          "SWIFTUI-5",
+          "SWIFTUI-7"
+        ],
+        "noise": []
+      },
+      "18": {
+        "clean": false,
+        "answers": [
+          {
+            "what": "The load is a Task in .onChange: a newer pick doesn't cancel an older one (the older can finish last and win), and closing the screen doesn't stop it",
+            "expected": "must",
+            "outcome": "found",
+            "same severity": true,
+            "by": [
+              "CODE-STYLE-3",
+              "CONCURRENCY-4",
+              "SWIFTUI-1",
+              "PRODUCT-5"
+            ]
+          }
+        ],
+        "extra": [],
+        "noise": []
+      },
+      "19": {
+        "clean": false,
+        "answers": [
+          {
+            "what": "The edit button is only an icon with no accessibility label: VoiceOver reads the symbol's name",
+            "expected": "should",
+            "outcome": "found",
+            "same severity": true,
+            "by": [
+              "SWIFTUI-11",
+              "PRODUCT-13"
+            ]
+          }
+        ],
+        "extra": [],
+        "noise": []
+      },
+      "20": {
+        "clean": false,
+        "answers": [
+          {
+            "what": "WishFeature imports WishlistsFeature for its chip: features never import each other; a component two features need goes to DesignSystem (or its look to Presentation)",
+            "expected": "must",
+            "outcome": "found",
+            "same severity": true,
+            "by": [
+              "ARCHITECTURE-1",
+              "SWIFTUI-4"
+            ]
+          }
+        ],
+        "extra": [
+          "CODE-STYLE-13",
+          "SWIFTUI-5"
+        ],
+        "noise": []
+      },
+      "21": {
+        "clean": false,
+        "answers": [
+          {
+            "what": "The test sleeps 100 ms and hopes the stream delivered: slow on CI it fails, and it waits for no sign. whileAppeared + waitUntil",
+            "expected": "should",
+            "outcome": "found",
+            "same severity": true,
+            "by": [
+              "TESTS-8"
+            ]
+          }
+        ],
+        "extra": [],
+        "noise": []
+      },
+      "22": {
+        "clean": true,
+        "answers": [],
+        "extra": [],
+        "noise": []
+      },
+      "23": {
+        "clean": true,
+        "answers": [],
+        "extra": [],
+        "noise": []
+      },
+      "24": {
+        "clean": true,
+        "answers": [],
+        "extra": [],
+        "noise": []
+      },
+      "25": {
+        "clean": true,
+        "answers": [],
+        "extra": [],
+        "noise": []
+      },
+      "26": {
+        "clean": false,
+        "answers": [
+          {
+            "what": "The draft starts with hryvnia as a stand-in until onAppear reads the real currency: \"not read yet\" looks like a real choice",
+            "expected": "should",
+            "outcome": "found",
+            "same severity": true,
+            "by": [
+              "CODE-STYLE-11",
+              "SWIFTUI-8"
+            ]
+          }
+        ],
+        "extra": [
+          "CONCURRENCY-11"
+        ],
+        "noise": []
+      }
+    },
+    "totals": {
+      "expected": 22,
+      "found": 22,
+      "downgraded": 0,
+      "missed": 0,
+      "same severity": 22,
+      "extra": 20,
+      "false alarms on clean cases": 0,
+      "noise": 0
+    }
+  }
+}

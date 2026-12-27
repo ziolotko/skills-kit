@@ -1,0 +1,8 @@
+{
+  "name": "sk",
+  "description": "Skills shared between projects: a code review by one agent or a team, the setup that connects a project, and the making of new skills",
+  "author": { "name": "Olena Zola" },
+  "license": "MIT",
+  "skills": ["./core/skills"],
+  "agents": ["./core/agents/reviewer.md", "./core/agents/skeptic.md", "./core/agents/advisor.md"]
+}

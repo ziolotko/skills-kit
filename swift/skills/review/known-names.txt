@@ -1,0 +1,108 @@
+# Names rules, skills and docs use on purpose although the code has none of them.
+# `check-names.py --known` skips them. Add a name only when it is meant to be made up or not there yet.
+
+# Shown as WRONG, or as what not to write
+DataHelper
+DeletedWish
+DraftWish
+ListCardView
+ListsFeature
+WishCardPriceView
+WishlistHandler
+WishlistManager
+didTapSave
+onPhotoPicked
+onSaved
+searchFieldButton
+testState1
+isLoading
+loadFailed
+toWishlistId
+isEditing
+hasWishes
+FileRepository
+InMemoryRepository
+WishlistRepository
+
+# System APIs and attributes the rules forbid or warn about
+DispatchQueue
+GeometryReader
+LocalizedStringKey
+ViewThatFits
+colorLiteral
+debugPrint
+fatalError
+localizedDescription
+preconditionFailure
+systemImage
+withAnimation
+CodingKeys
+AdditiveArithmetic
+VersionedSchema
+PasteButton
+ImmediateClock
+TestClock
+
+# Planned modules, files and libraries
+AuthFeature
+ShareFeature
+KitAuth
+KitAuthGoogle
+KitDesignSystem
+KitKeychain
+KitLoggingFile
+KitNetworking
+LinkExtraction
+LinkExtractionClient
+GoogleSignIn
+ProductGroup
+bookFormat
+InfoPlist
+UnitTests
+
+# Placeholders and examples in docs and READMEs
+ClientLive
+ClientTests
+FeatureTests
+FailureDismiss
+PackageName
+ProductURL
+SomeError
+errorView
+xxxView
+searchFieldView
+showsEmptyStateWhenThereAreNoWishlists
+createWishlistOpensTheNewWishlistSheet
+photoStore
+RootView
+productImageURL
+isDebugBuild
+pickedData
+idsStillInUse
+applicationSupport
+showsWishlists
+
+# Tools and formats named in docs
+SendMessage
+extractionState
+stringUnit
+
+# Hex colour values in the design table
+B9A6FF
+F1EEF8
+F3F1FA
+
+# The worked example of the alert bug (examples/01): the code as it was
+isConfirmingDeletion
+pendingDeletion
+
+# Planned, not built yet
+KitHaptics
+AppDependencies
+
+# A placeholder in a pattern: `<Name>FormDraft` (mvvm.md)
+FormDraft
+
+# Other tools' names (SwiftFormat rules)
+wrapSwitchCases
+wrapEnumCases

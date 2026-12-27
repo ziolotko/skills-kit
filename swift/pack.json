@@ -1,0 +1,49 @@
+{
+  "description": "Swift and SwiftUI, whatever the architecture",
+  "detect": ["Package.swift", "*.xcodeproj", "*.xcworkspace"],
+  "extensions": ["swift", "xcstrings", "pbxproj", "xcscheme", "xctestplan", "plist", "entitlements", "resolved"],
+  "ignore": [".build", ".swiftpm", "DerivedData", "xcuserdata"],
+  "unread": [
+    "**/Package.resolved",
+    "**/*.pbxproj",
+    "**/*.xcscheme",
+    "**/*.icon/**",
+    "**/*.xcassets/**",
+    "**/*.xcstrings",
+    "**/Fixtures/**/*.json"
+  ],
+  "declares": "\\b(?:struct|class|enum|actor|protocol|typealias)\\s+([A-Z]\\w+)",
+  "tools": {
+    "SwiftFormat": {
+      "files": ["**/*.swift"],
+      "run": ["swiftformat", "--lint", "{files}"],
+      "fix": ["swiftformat", "{files}"]
+    },
+    "SwiftLint": {
+      "files": ["**/*.swift"],
+      "run": ["swiftlint", "lint", "--quiet", "--force-exclude", "{files}"]
+    },
+    "args-lint": {
+      "files": ["**/*.swift"],
+      "run": [
+        "swift", "run", "--quiet", "--package-path", "{kit}/swift/tools/args-lint",
+        "--scratch-path", "{cache}/args-lint", "ArgsLint", "{files}"
+      ]
+    },
+    "imports": {
+      "files": ["**/*.swift"],
+      "run": ["python3", "-I", "{kit}/swift/tools/check-imports.py", "{folders:Package.swift}"]
+    },
+    "names": {
+      "files": ["**/*.md"],
+      "run": [
+        "python3", "-I", "{kit}/swift/tools/check-names.py",
+        "--code", ".", "--known", "{kit}/swift/skills/review/known-names.txt", "--docs", "{files}"
+      ]
+    },
+    "catalogs": {
+      "files": ["**/*.xcstrings"],
+      "run": ["python3", "-I", "{kit}/swift/tools/check-catalogs.py", "{files}"]
+    }
+  }
+}

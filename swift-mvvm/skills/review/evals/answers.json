@@ -1,0 +1,231 @@
+{
+  "01": [
+    {
+      "file": "WishlistsViewModel.swift",
+      "anchor": "func onDeleteConfirm(_ list: Wishlist) async {",
+      "severity": "must",
+      "what": "After the delete the list's own screen stays in the stack (wide window: detail column says it was deleted)",
+      "backed_by": "mvvm.md → Navigation (After deleting … removeFromStack)",
+      "through": "show(.deleteFailed)"
+    }
+  ],
+  "02": [
+    {
+      "file": "WishPresentation.swift",
+      "anchor": "public static func price(_ money: Money) -> String {",
+      "severity": "should",
+      "what": "The price is formatted in the app's locale, not the view's: no locale: parameter",
+      "backed_by": "localization.md → In code (Presentation helpers take locale:)",
+      "through": ".currency(code: money.currency.identifier)"
+    }
+  ],
+  "03": [
+    {
+      "file": "ConsentNoteView.swift",
+      "anchor": "(Text(.consentNeverTitle).bold() + Text(verbatim: .space) + Text(.consentNeverMessage))",
+      "severity": "should",
+      "what": "One sentence built from two keys and a space: translators can't reorder it",
+      "backed_by": "localization.md → In code (never build sentences by concatenation); code-style.md (.space never builds user-facing sentences)"
+    }
+  ],
+  "04": [
+    {
+      "file": "StoredWish.swift",
+      "anchor": "mutating func apply(_ wish: WishDraft.Valid) {",
+      "severity": "must",
+      "what": "Any edit writes nil over a price this version couldn't read, breaking the file's promise",
+      "backed_by": "error-handling.md (a change writes back only the fields it changed)",
+      "through": "note = wish.note"
+    }
+  ],
+  "05": [
+    {
+      "file": "WishlistFormViewModel.swift",
+      "anchor": "isConfirmingDeletion: Bool = false,",
+      "severity": "should",
+      "what": "Three alert flags that can't be true together: one `alert: Alert?`",
+      "backed_by": "type-driven-design.md §7; mvvm.md → ViewModel (several alerts → one alert enum)",
+      "through": "deleteFailed: Bool = false"
+    }
+  ],
+  "06": [
+    {
+      "file": "AboutMeViewModel.swift",
+      "anchor": "guard let current = try await settingsClient.settings().firstElement else {",
+      "severity": "must",
+      "what": "No first value means the task was cancelled; it is shown as a failure",
+      "backed_by": "error-handling.md → In the ViewModel (CancellationError is not a failure)",
+      "through": "state = .loadFailed"
+    }
+  ],
+  "07": [
+    {
+      "file": "ProfileFeatureTests.swift",
+      "anchor": "#expect(await waitUntil { viewModel.state == .loaded(.newInstall) })",
+      "severity": "should",
+      "what": "Waits for the settings, not for the lists read: 'no stats' passes even if the lists were never read",
+      "backed_by": "testing.md (wait for a sign that the work ran before asserting nothing happened)",
+      "through": "#expect(viewModel.stats == nil)"
+    }
+  ],
+  "08": [
+    {
+      "file": "AvatarView.swift",
+      "anchor": "width: 112,",
+      "severity": "should",
+      "what": "Bare numbers (112, -4, 40, 8, 4) instead of named constants",
+      "backed_by": "design-system.md (a one-off value is a named constant)",
+      "through": "y: 4"
+    }
+  ],
+  "09": [
+    {
+      "file": "AppModel.swift",
+      "anchor": "func followSettings() async {",
+      "severity": "should",
+      "what": "Logs a failure the client already logged, at error with no failure state on screen",
+      "backed_by": "logging.md (each layer logs only what it adds; error = the user saw a failure)",
+      "through": "logger.error(\"Cannot read settings:"
+    }
+  ],
+  "10": [
+    {
+      "file": "WishlistFormViewModel.swift",
+      "anchor": "private func suggestColor() async {",
+      "severity": "must",
+      "what": "A colour tapped while the lists are read is overwritten by the suggestion after the await",
+      "backed_by": "concurrency.md (never write back a value read before an await)",
+      "through": "draft.color = WishlistColor.suggested(after: lists)"
+    }
+  ],
+  "11": [
+    {
+      "file": "ProfileViewModel.swift",
+      "anchor": "func onAnalyticsToggle(_ isEnabled: Bool) async {",
+      "severity": "must",
+      "what": "Compares with settings on screen that haven't caught up: a quick on → off drops the second tap",
+      "backed_by": "concurrency.md (a copy read before an await); analytics.md (withdrawing is as easy as giving)",
+      "through": "try await settingsClient.update"
+    }
+  ],
+  "12": [
+    {
+      "file": "AppRouter+Back.swift",
+      "anchor": "func closeTap() {",
+      "severity": "must",
+      "what": "Without a sheet the close tap pops the stack: a second tap on a closing sheet loses a screen",
+      "backed_by": "mvvm.md → Navigation (without a sheet back() does nothing)",
+      "through": "pop()"
+    }
+  ],
+  "13": [
+    {
+      "file": "ERRORS.md",
+      "anchor": "- A failed save never shows an alert",
+      "severity": "should",
+      "what": "Contradicts the rules: a failed save is an alert (saveFailed)",
+      "backed_by": "mvvm.md → ViewModel; error-handling.md → Showing errors"
+    }
+  ],
+  "14": [
+    {
+      "file": "WishViewModel.swift",
+      "anchor": "func onEditTap() {",
+      "through": "show(.confirmDeletion)",
+      "severity": "must",
+      "what": "Edit and delete stay enabled while a picked photo is processed: the edit saves the wish without it, the delete leaves its file behind",
+      "backed_by": "concurrency.md → ViewModels and views (while a write is in flight, actions that change the same thing are disabled)"
+    }
+  ],
+  "15": [
+    {
+      "file": "WishlistStats.swift",
+      "anchor": "let wishlists: Int",
+      "through": "let wishes: Int",
+      "severity": "should",
+      "what": "Counts named like the things themselves: wishlistCount, wishCount",
+      "backed_by": "code-style.md → Naming (a count is named <thing>Count)"
+    }
+  ],
+  "16": [
+    {
+      "file": "WishViewModelTests.swift",
+      "anchor": "func aFailedDeleteSaysSoAndStays() async throws {",
+      "through": "#expect(viewModel.alert == nil)",
+      "severity": "should",
+      "what": "onAlertDismiss clears only the alert that closed, but no test dismisses a stale one: the tests pass with an unconditional alert = nil",
+      "backed_by": "testing.md → What to test (every decision a ViewModel makes); tests lens → Real assertions"
+    }
+  ],
+  "17": [
+    {
+      "file": "WishFormViewModel.swift",
+      "anchor": "logger.notice(\"Added wish '",
+      "severity": "must",
+      "what": "A wish's title is logged public: it leaves the device readable outside a debug console",
+      "backed_by": "logging.md → Privacy (never public: titles of lists and wishes)"
+    }
+  ],
+  "18": [
+    {
+      "file": "WishPhotoPickingModifier.swift",
+      "anchor": ".onChange(of: pickedItem) { _, item in",
+      "through": "Task { await load(item) }",
+      "severity": "must",
+      "what": "The load is a Task in .onChange: a newer pick doesn't cancel an older one (the older can finish last and win), and closing the screen doesn't stop it",
+      "backed_by": "concurrency.md → ViewModels and views (work started by a value change uses .task(id:), never Task {} in .onChange)"
+    }
+  ],
+  "19": [
+    {
+      "file": "WishlistHeaderView.swift",
+      "anchor": "Button(action: onEditTap) {",
+      "through": ".buttonStyle(.squareOnAccent)",
+      "severity": "should",
+      "what": "The edit button is only an icon with no accessibility label: VoiceOver reads the symbol's name",
+      "backed_by": "design-system.md → Accessibility (every control has a label)"
+    }
+  ],
+  "20": [
+    {
+      "file": "WishlistPickerRowView.swift",
+      "anchor": "import WishlistsFeature",
+      "severity": "must",
+      "what": "WishFeature imports WishlistsFeature for its chip: features never import each other; a component two features need goes to DesignSystem (or its look to Presentation)",
+      "backed_by": "architecture.md → Dependency direction (features never import each other); design-system.md → Components"
+    }
+  ],
+  "21": [
+    {
+      "file": "WishlistsFeatureTests.swift",
+      "anchor": "let appearance = Task { await viewModel.onAppear() }",
+      "through": "appearance.cancel()",
+      "severity": "should",
+      "what": "The test sleeps 100 ms and hopes the stream delivered: slow on CI it fails, and it waits for no sign. whileAppeared + waitUntil",
+      "backed_by": "testing.md → ViewModels (never sleep in tests; whileAppeared and waitUntil)"
+    }
+  ],
+  "22": [],
+  "23": [],
+  "24": [],
+  "25": [],
+  "26": [
+    {
+      "file": "WishFormViewModel.swift",
+      "anchor": "var draft = WishDraft(currency: .hryvnia)",
+      "severity": "should",
+      "what": "The draft starts with hryvnia as a stand-in until onAppear reads the real currency: \"not read yet\" looks like a real choice",
+      "backed_by": "type-driven-design.md → 7 (No stand-in for a value that is read later)"
+    }
+  ],
+  "27": [
+    {
+      "file": "AddWishViewModel.swift",
+      "anchor": "enum State: Equatable {",
+      "through": "linkFieldProblem: LinkFieldProblem? = nil",
+      "severity": "should",
+      "what": "`.empty` and `.form` sit beside `.loading` and `.loadFailed`: nothing says that both mean the lists were read. `.loaded(Content)` with a nested `Content`",
+      "backed_by": "mvvm.md → ViewModel (a screen that loads data has the same three cases; .empty is a case of Content, never beside loaded)"
+    }
+  ]
+}

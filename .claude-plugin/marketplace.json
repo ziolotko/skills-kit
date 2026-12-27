@@ -1,0 +1,7 @@
+{
+  "name": "skills-kit",
+  "owner": { "name": "Olena Zola" },
+  "plugins": [
+    { "name": "sk", "source": "./", "description": "Code review, project setup and new skills, with packs for Swift and MVVM" }
+  ]
+}
