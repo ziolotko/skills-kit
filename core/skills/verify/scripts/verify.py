@@ -1,4 +1,5 @@
-"""Proves that a project builds and passes its tests: linters first, then the project's own steps, one after another.
+"""Proves that a project builds and passes its tests: a search for leaked keys and the linters first, then the
+project's own steps, one after another.
 
 Usage, from the project's root:
 
@@ -10,20 +11,27 @@ What to run is in `.claude/kit.json`:
   "verify": {
     "beside": ["../lib"],
     "steps": [
-      { "name": "Tests", "run": ["make", "test", "OUT={build}"], "expects": "[1-9]\\\\d* passed", "shows": "FAIL|error:" }
+      { "name": "Tests", "kind": "tests", "run": ["make", "test", "OUT={build}"], "expects": "[1-9]\\\\d* passed" }
     ]
   }
 
   gate     optional: globs of the files whose change makes this required before an agent may finish (see `gate.py`)
+  secrets  optional: false to leave out the search for leaked keys and passwords
   beside   optional: other repositories the project reads by a relative path. They are copied to the same place
   name     what the report calls the step
+  kind     optional: the guide in `checks/` for when it doesn't pass, such as `build` or `tests`
   run      the command as a list, started from the project's root without a shell. `{build}` becomes a folder for
            build output that stays between runs
   expects  optional: a regular expression the output must match. A test command that found no tests ends well too
   shows    optional: a regular expression for the lines worth showing when the step fails (default: the last lines)
 
 A step passes only when its command ended with 0 and said what it `expects`. After the first step that doesn't pass
-the rest is skipped. The project's linters are the first step.
+the rest is skipped.
+
+Two steps are always there. `Secrets` runs gitleaks on the whole history of every repository and on what isn't
+committed yet; it names the file and the line, never the key. What isn't a secret goes into `.gitleaksignore`, where
+the author sees it: a `gitleaks:allow` in the code counts for nothing. `Linters` are the ones of the project's packs.
+A new kind of check is a `check_<kind>.py` here when it needs a script of its own, and a guide in `checks/`.
 
 `.claude/verify/result.json` holds the result for other programs, beside the full output of every step.
 
@@ -34,41 +42,29 @@ import datetime
 import fcntl
 import hashlib
 import json
-import os
 import pathlib
 import re
-import signal
-import subprocess
 import sys
 import time
 
 sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent), str(pathlib.Path(__file__).resolve().parents[3] / "scripts")]
 sys.dont_write_bytecode = True
 
+import check_command  # noqa: E402
+import check_linters  # noqa: E402
+import check_secrets  # noqa: E402
 import gate  # noqa: E402
 import scope as scopes  # noqa: E402
 import tools as project_tools  # noqa: E402
 from kit import SETTINGS, KitError, Project  # noqa: E402
+from repositories import Copies, is_repository, uncommitted  # noqa: E402
+from steps import FAILED, NOT_RUN, PASSED, SKIPPED, Step  # noqa: E402
 
 RESULT = "result.json"
-SECONDS = 1800
-SHOWN_LINES = 15
-LINTERS = "Linters"
-PASSED, FAILED, NOT_RUN, SKIPPED = "passed", "failed", "didn't run", "skipped"
+SECRETS, LINTERS = "Secrets", "Linters"
+GUIDES = pathlib.Path(__file__).resolve().parents[1] / "checks"
 EXITS = {PASSED: 0, FAILED: 1, NOT_RUN: 3}
-STEP_FIELDS = {"name", "run", "expects", "shows"}
-
-
-class Step:
-    def __init__(self, name: str) -> None:
-        self.name = name
-        self.status = SKIPPED
-        self.seconds = 0.0
-        self.log: "str | None" = None
-        self.said: "list[str]" = []
-
-    def as_json(self) -> dict:
-        return {"name": self.name, "status": self.status, "seconds": round(self.seconds, 1), "log": self.log, "said": self.said}
+STEP_FIELDS = {"name", "kind", "run", "expects", "shows"}
 
 
 def settings_of(project: Project) -> "tuple[list[pathlib.Path], list[dict]]":
@@ -77,8 +73,10 @@ def settings_of(project: Project) -> "tuple[list[pathlib.Path], list[dict]]":
     content = project.settings.get("verify")
     if content is None:
         raise KitError(f"{where} is missing: it says how this project is built and tested")
-    if not isinstance(content, dict) or set(content) - {"gate", "beside", "steps"}:
-        raise KitError(f"{where} must be an object with `steps`, and when they are needed `beside` and `gate`")
+    if not isinstance(content, dict) or set(content) - {"gate", "secrets", "beside", "steps"}:
+        raise KitError(f"{where} must be an object with `steps`, and when they are needed `beside`, `gate` and `secrets`")
+    if not isinstance(content.get("secrets", True), bool):
+        raise KitError(f"{where}: `secrets` must be true or false")
     beside, steps = content.get("beside", []), content.get("steps")
     for field in ("beside", "gate"):
         value = content.get(field, [])
@@ -93,126 +91,22 @@ def settings_of(project: Project) -> "tuple[list[pathlib.Path], list[dict]]":
         run = step.get("run")
         if not isinstance(run, list) or not run or not all(isinstance(part, str) for part in run):
             raise KitError(f"{where}: `run` of `{step['name']}` must be a list of strings")
+        kinds = sorted(guide.stem for guide in GUIDES.glob("*.md"))
+        if step.get("kind", kinds[0]) not in kinds:
+            raise KitError(f"{where}: `kind` of `{step['name']}` must be one of {', '.join(kinds)}")
         for field in ("expects", "shows"):
             try:
                 re.compile(step.get(field, ""))
             except (re.error, TypeError) as error:
                 raise KitError(f"{where}: `{field}` of `{step['name']}` isn't a regular expression: {error}")
     names = [step["name"] for step in steps]
-    if len({*names, LINTERS}) != len(names) + 1:
-        raise KitError(f"{where}: every step needs a name of its own, other than `{LINTERS}`")
+    if len({*names, SECRETS, LINTERS}) != len(names) + 2:
+        raise KitError(f"{where}: every step needs a name of its own, other than `{SECRETS}` and `{LINTERS}`")
     folders = [(project.root / path).resolve() for path in beside]
     for folder in folders:
         if not folder.is_dir():
             raise KitError(f"{where}: there is no {folder}")
     return folders, steps
-
-
-def git(root: pathlib.Path, *arguments: str) -> str:
-    done = subprocess.run(
-        ["git", "-C", str(root), *arguments], capture_output=True, text=True, errors="replace", env=gate.git_environment()
-    )
-    if done.returncode:
-        raise KitError(f"git {arguments[0]} in {root}: {done.stderr.strip() or 'failed'}")
-    return done.stdout
-
-
-def is_repository(root: pathlib.Path) -> bool:
-    """A folder inside a bigger repository isn't one: a copy of it would miss what is around it."""
-    try:
-        git(root, "rev-parse", "--verify", "--quiet", "HEAD")
-        return pathlib.Path(git(root, "rev-parse", "--show-toplevel").strip()).resolve() == root
-    except KitError:
-        return False
-
-
-def uncommitted(root: pathlib.Path) -> "list[str]":
-    entries = git(root, "status", "--porcelain", "-z", "--no-renames", "--untracked-files=all").split("\0")
-    return [entry[3:] for entry in entries if entry]
-
-
-class Copies:
-    """Committed code of every repository, at the same places relative to each other. Kept between runs, so that a
-    build starts from what the last one left."""
-
-    def __init__(self, place: pathlib.Path, roots: "list[pathlib.Path]") -> None:
-        self.place = place
-        self.common = pathlib.Path(os.path.commonpath([root.parent for root in roots]))
-
-    def of(self, root: pathlib.Path) -> pathlib.Path:
-        return self.place / root.relative_to(self.common)
-
-    def update(self, root: pathlib.Path) -> str:
-        copy = self.of(root)
-        if not (copy / ".git").is_dir():
-            copy.parent.mkdir(parents=True, exist_ok=True)
-            git(root, "clone", "--quiet", "--no-checkout", str(root), str(copy))
-        if pathlib.Path(git(copy, "rev-parse", "--show-toplevel").strip()).resolve() != copy.resolve():
-            raise KitError(f"{copy} isn't a copy of its own; delete it and try again")
-        git(copy, "fetch", "--quiet", str(root), "HEAD")
-        git(copy, "checkout", "--quiet", "--force", "--detach", "FETCH_HEAD")
-        # The copy belongs to this script: whatever an earlier build wrote into it isn't committed code.
-        git(copy, "clean", "-ffdxq")
-        return git(copy, "rev-parse", "HEAD").strip()
-
-
-def stopped(process: "subprocess.Popen[str]") -> None:
-    """Ends the command with everything it started: a build tool leaves its children running."""
-    try:
-        os.killpg(process.pid, signal.SIGKILL)
-    except ProcessLookupError:
-        pass
-    process.wait()
-
-
-def run_step(step: Step, settings: dict, root: pathlib.Path, build: pathlib.Path, log: pathlib.Path) -> None:
-    command = [part.replace("{build}", str(build)) for part in settings["run"]]
-    with log.open("w") as output:
-        try:
-            process = subprocess.Popen(
-                command, cwd=root, stdin=subprocess.DEVNULL, stdout=output, stderr=subprocess.STDOUT, start_new_session=True
-            )
-        except OSError as error:
-            step.status, step.said = NOT_RUN, [f"can't start `{command[0]}`: {error.strerror}"]
-            return
-        try:
-            status = process.wait(timeout=SECONDS)
-        except subprocess.TimeoutExpired:
-            stopped(process)
-            step.status, step.said = NOT_RUN, [f"stopped after {SECONDS // 60} minutes"]
-            return
-        except BaseException:
-            stopped(process)
-            raise
-    # Short paths read better, and macOS spells some folders without /private.
-    text = log.read_text(errors="replace").replace(f"{root}/", "").replace(f"{str(root).replace('/private/', '/', 1)}/", "")
-    lines = [line.strip() for line in text.splitlines() if line.strip()]
-    if status:
-        shows = re.compile(settings["shows"]) if "shows" in settings else None
-        chosen = list(dict.fromkeys(line for line in lines if shows.search(line))) if shows else []
-        step.status = FAILED
-        step.said = [f"exit status {status}", *(chosen[:SHOWN_LINES] or lines[-SHOWN_LINES:])]
-    elif "expects" in settings and not re.search(settings["expects"], text):
-        step.status, step.said = NOT_RUN, [f"it ended well, but its output has nothing like `{settings['expects']}`"]
-    else:
-        step.status = PASSED
-
-
-def run_linters(step: Step, project: Project, log: pathlib.Path) -> None:
-    results = project_tools.run(project, scopes.all_files(project))
-    log.write_text("".join(f"{result.summary}\n" + "".join(f"  {line}\n" for line in result.lines) for result in results))
-    tools = project.tools()
-    advice = [result for result in results if tools[result.name].get("advice")]
-    strict = [result for result in results if result not in advice]
-    broken = [result for result in strict if result.failure]
-    failed = [result for result in strict if result.status]
-    step.status = FAILED if failed else NOT_RUN if broken else PASSED
-    for result in failed:
-        step.said += [f"{result.name}: {line}" for line in result.lines[:SHOWN_LINES]] or [result.summary]
-    step.said += [f"{result.name}: {result.failure}" for result in broken]
-    for result in advice:
-        if result.failure or result.status:
-            step.said.append(f"advice, {result.name}: {result.failure or f'{len(result.lines)} lines to look at'}")
 
 
 def verify(project: Project, is_strict: bool) -> int:
@@ -260,20 +154,28 @@ def verify(project: Project, is_strict: bool) -> int:
     build = place / ("build" if is_clean else "build-working")
     build.mkdir(exist_ok=True)
 
-    steps = [Step(LINTERS), *(Step(step["name"]) for step in settings)]
+    built_in = [Step(SECRETS, "secrets")] if project.settings["verify"].get("secrets", True) else []
+    built_in.append(Step(LINTERS, "linters"))
+    steps = [*built_in, *(Step(step["name"], step.get("kind")) for step in settings)]
     for number, step in enumerate(steps):
         log = desk / f"{number}-{re.sub(r'[^a-z0-9]+', '-', step.name.lower()).strip('-')}.log"
         step.log, since = log.relative_to(project.root).as_posix(), time.monotonic()
-        if number:
-            run_step(step, settings[number - 1], checked.root, build, log)
+        if step.name == SECRETS:
+            # The repositories themselves, not the copies: those know only the history of one branch.
+            check_secrets.run(step, project, roots, log)
+        elif step.name == LINTERS:
+            check_linters.run(step, checked, log)
         else:
-            run_linters(step, checked, log)
+            check_command.run(step, settings[number - len(built_in)], checked.root, build, log)
         step.seconds = time.monotonic() - since
         print(f"{step.status.upper()}: {step.name}, {step.seconds:.0f} s", flush=True)
         for line in step.said:
             print(f"  {line}")
         if step.status != PASSED:
-            print(f"  all of it: {step.log}")
+            if log.is_file():
+                print(f"  all of it: {step.log}")
+            if step.kind:
+                print(f"  what to do: {GUIDES / step.kind}.md")
             break
     result = steps[-1].status if steps[-1].status != SKIPPED else next(s.status for s in steps if s.status in (FAILED, NOT_RUN))
     # Copies can't change under a build; the working folder can, and then the result belongs to no version of it.

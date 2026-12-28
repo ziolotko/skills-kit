@@ -7,7 +7,7 @@
 - **A lens** named like a pack's adds to it, or replaces it with `replaces: [true]`.
 - **The review keeps reading past the same kind of problem**: a line in the lens's `## Walk`. A script finds every such place, and the reviewer answers a question at each.
 - **A rule is changed here**, never in a project's `.claude/rules/<pack>/`. Those are copies, refreshed when a session starts ([`core/hooks.json`](core/hooks.json)): Claude Code doesn't load rules with `paths` through a link out of the project.
-- **After a script changes**: run every test.
+- **After a script changes**: `/sk:verify`. It looks for leaked keys and runs every test:
 
   ```bash
   for test in core/skills/*/scripts/test_*.py; do python3 -I "$test"; done

@@ -1,0 +1,15 @@
+{
+  "packs": [],
+  "verify": {
+    "gate": ["**/*.py", "**/*.json"],
+    "steps": [
+      {
+        "name": "Script tests",
+        "kind": "tests",
+        "run": ["sh", "-c", "ls core/skills/*/scripts/test_*.py | xargs -n 1 -P 4 python3 -I"],
+        "expects": "Ran [1-9]\\d* tests",
+        "shows": "^(FAIL|ERROR|\\w*Error):"
+      }
+    ]
+  }
+}

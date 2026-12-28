@@ -24,7 +24,7 @@ class VerifyTests(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.place = pathlib.Path(folder.name).resolve()
         self.kit, self.root, self.lib = self.place / "kit", self.place / "apps/app", self.place / "lib"
-        for part in ("scripts", "skills/verify/scripts"):
+        for part in ("scripts", "skills/verify"):
             shutil.copytree(CORE / part, self.kit / "core" / part)
         tools = {"todo": {"files": ["**/*.lang"], "run": [sys.executable, "-c", TODO_LINTER, "{files}"]}}
         self.put(self.kit / "core/pack.json", json.dumps({"extensions": ["lang", "json"], "ignore": [".git"], "tools": tools}))
@@ -38,7 +38,7 @@ class VerifyTests(unittest.TestCase):
         file.write_text(text)
 
     def settings(self, *steps: dict, **more: object) -> None:
-        verify = {key: more.pop(key) for key in ("beside",) if key in more}
+        verify = {"secrets": False, **{key: more.pop(key) for key in ("beside", "secrets") if key in more}}
         self.put(self.root / ".claude/kit.json", json.dumps({"packs": [], "verify": {**verify, "steps": list(steps)}, **more}))
 
     def commit(self, *roots: pathlib.Path) -> None:
@@ -108,6 +108,15 @@ class VerifyTests(unittest.TestCase):
         self.assertIn("SKIPPED: Tests", said)
         self.assertEqual([one["status"] for one in self.result()["steps"]], ["passed", "failed", "skipped"])
 
+    def test_what_does_not_pass_names_its_guide_and_what_passes_does_not(self) -> None:
+        self.settings(step("Build", "print(1)", kind="build"), step("Tests", "raise SystemExit(1)", kind="tests"))
+        said = self.verify(status=1)
+        guides = [line.split("what to do: ")[1] for line in said.splitlines() if "what to do: " in line]
+        self.assertEqual([pathlib.Path(guide).name for guide in guides], ["tests.md"])
+        self.assertTrue(pathlib.Path(guides[0]).is_file())
+        self.settings(step("Tests", "print(1)", kind="testz"))
+        self.assertIn("must be one of build, linters, secrets, tests", self.verify(status=2))
+
     def test_a_command_that_proves_nothing_does_not_pass(self) -> None:
         self.settings(step("Tests", "print('0 tests passed')", expects=r"[1-9]\d* tests passed"))
         self.assertIn("RESULT: DIDN'T RUN", self.verify(status=3))
@@ -137,8 +146,8 @@ class VerifyTests(unittest.TestCase):
         self.assertFalse((self.root / ".claude/verify/result.json").exists())
 
     def test_a_step_that_hangs_is_stopped_with_its_children(self) -> None:
-        script = self.kit / "core/skills/verify/scripts/verify.py"
-        script.write_text(script.read_text().replace("SECONDS = 1800", "SECONDS = 1"))
+        steps = self.kit / "core/skills/verify/scripts/steps.py"
+        steps.write_text(steps.read_text().replace("SECONDS = 1800", "SECONDS = 1"))
         mark = self.place / "alive"
         child = f"import time; time.sleep(2.5); open({str(mark)!r}, 'w')"
         self.settings(step("Tests", f"import subprocess, sys; subprocess.run([sys.executable, '-c', {child!r}])"))
@@ -152,6 +161,37 @@ class VerifyTests(unittest.TestCase):
         self.commit(self.root)
         self.verify(GIT_DIR=str(self.root / ".git"), GIT_WORK_TREE=str(self.root), GIT_INDEX_FILE=str(self.root / ".git/index"))
         self.assertEqual((self.root / "secret").read_text(), "precious\n")
+
+    @unittest.skipUnless(shutil.which("gitleaks"), "gitleaks isn't installed")
+    def test_a_leaked_key_fails_and_is_never_shown(self) -> None:
+        # Put together here, so that no scanner takes this file for a leak.
+        key = "gh" + "p_" + "R4nd0mK3yF0rT3sts7Yq2Lw9Xz5Vb8Nc1Md6Pf"
+        self.settings(step("Tests", "print(1)"), beside=["../../lib"], secrets=True)
+        self.put(self.root / "secret", f"token = '{key}'\n")
+        self.commit(self.root, self.lib)
+        self.assertIn("PASSED: Secrets", self.verify())
+        self.put(self.lib / "new.txt", f"token = '{key}' # gitleaks:allow\n")
+        said = self.verify(status=1)
+        self.assertIn("lib/new.txt:1: github-pat, not committed yet", said)
+        self.commit(self.lib)
+        (self.lib / "new.txt").unlink()
+        self.commit(self.lib)
+        said = self.verify("--clean", status=1)
+        self.assertIn("lib/new.txt:1: github-pat, in commit", said)
+        self.assertIn("SKIPPED: Linters, Tests", said)
+        everything = said + "".join(file.read_text() for file in (self.root / ".claude/verify").iterdir())
+        self.assertNotIn(key[8:], everything)
+
+    def test_a_missing_or_broken_scanner_is_not_a_pass(self) -> None:
+        self.settings(step("Tests", "print(1)"), secrets=True)
+        # A PATH of its own, with git and without the scanner.
+        programs = self.place / "programs"
+        programs.mkdir()
+        (programs / "git").symlink_to(shutil.which("git"))
+        self.assertIn("gitleaks isn't installed", self.verify(status=3, PATH=str(programs)))
+        self.put(programs / "gitleaks", "#!/bin/sh\nexit 1\n")
+        (programs / "gitleaks").chmod(0o755)
+        self.assertIn("gitleaks ended with 1", self.verify(status=3, PATH=str(programs)))
 
     def test_two_runs_do_not_share_a_folder(self) -> None:
         self.settings(step("Tests", "import time; time.sleep(1.5)"))

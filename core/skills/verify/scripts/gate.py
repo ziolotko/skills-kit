@@ -32,6 +32,8 @@ sys.dont_write_bytecode = True
 import scope as scopes  # noqa: E402
 from kit import SETTINGS, Project, matcher  # noqa: E402
 
+# What verify runs and what it forgives is covered in every project: a weaker check isn't a pass.
+CHECKS = {SETTINGS, ".gitleaks.toml", ".gitleaksignore"}
 RESULT = f"{scopes.VERIFY}/result.json"
 STATES = pathlib.Path.home() / ".cache/skills-kit/gate"
 KEPT_SECONDS = 14 * 24 * 3600
@@ -69,8 +71,7 @@ def contents(project: Project) -> "dict[str, str]":
     for place in [".", *settings.get("beside", [])]:
         root = (project.root / place).resolve()
         for name in files_of(project, root):
-            # What verify runs is covered too: a weaker check isn't a pass.
-            if (covers.match(name) or (place == "." and name == SETTINGS)) and (root / name).is_file():
+            if (covers.match(name) or name in CHECKS) and (root / name).is_file():
                 shown = name if place == "." else f"{place}/{name}"
                 found[shown] = hashlib.sha256((root / name).read_bytes()).hexdigest()
     return found
@@ -132,7 +133,7 @@ def on_edit(event: dict) -> None:
     if not project:
         return
     name = pathlib.Path(path).resolve().relative_to(project.root).as_posix()
-    if name == SETTINGS or matcher(project.settings["verify"]["gate"]).match(name):
+    if name in CHECKS or matcher(project.settings["verify"]["gate"]).match(name):
         with session_state(event["session_id"]) as state:
             edited = state.setdefault(str(project.root), {}).setdefault("edited", [])
             if name not in edited:

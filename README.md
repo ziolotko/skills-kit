@@ -82,7 +82,7 @@ There is also a small regression set for the review itself: [27 cases](swift-mvv
 |---|---|
 | [`/sk:review`](core/skills/review/SKILL.md) | reviews changes, chosen files or the whole project |
 | [`/sk:setup`](core/skills/setup/SKILL.md) | connects a project: finds its stack, picks the packs, brings in their rules, checks what is missing |
-| [`/sk:verify`](core/skills/verify/SKILL.md) | proves the project passes its linters, builds and passes its tests. A script does it, with a strict pass or fail. With a `gate` in the project's settings, a [hook](core/skills/verify/scripts/gate.py) sends an agent back when it wants to finish without a passed verify |
+| [`/sk:verify`](core/skills/verify/SKILL.md) | proves the project has no leaked keys, passes its linters, builds and passes its tests. A script does it, with a strict pass or fail. With a `gate` in the project's settings, a [hook](core/skills/verify/scripts/gate.py) sends an agent back when it wants to finish without a passed verify |
 | [`/sk:create`](core/skills/create/SKILL.md) | makes a new skill, but first asks for proof that it is needed |
 
 `review` is the one I have measured. `verify`, `setup` and `create` are newer: their scripts have tests, but I have used them little so far.
@@ -105,7 +105,7 @@ Two files worth opening: [`principles.md`](core/skills/review/principles.md), on
 
 ## Try it
 
-You need Claude Code and Python 3. The Swift pack also uses SwiftFormat, SwiftLint and a Swift toolchain.
+You need Claude Code and Python 3, and `gitleaks` for `/sk:verify`. The Swift pack also uses SwiftFormat, SwiftLint and a Swift toolchain.
 
 ```
 /plugin marketplace add ziolotko/skills-kit

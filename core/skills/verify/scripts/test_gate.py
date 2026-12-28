@@ -17,7 +17,7 @@ class GateTests(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.place = pathlib.Path(folder.name).resolve()
         self.kit, self.root, self.lib = self.place / "kit", self.place / "app", self.place / "lib"
-        for part in ("scripts", "skills/verify/scripts"):
+        for part in ("scripts", "skills/verify"):
             shutil.copytree(CORE / part, self.kit / "core" / part)
         self.put(self.kit / "core/pack.json", json.dumps({"extensions": ["lang"], "ignore": [".git"]}))
         self.put(self.root / "a.lang", "fine\n")
@@ -33,7 +33,8 @@ class GateTests(unittest.TestCase):
     def settings(self, **more: object) -> None:
         check = "import sys; sys.exit('BUG' in open('a.lang').read())"
         verify = {
-            "gate": ["**/*.lang"], "beside": ["../lib"], "steps": [{"name": "Tests", "run": [sys.executable, "-c", check]}],
+            "gate": ["**/*.lang"], "secrets": False, "beside": ["../lib"],
+            "steps": [{"name": "Tests", "run": [sys.executable, "-c", check]}],
         }
         self.put(self.root / ".claude/kit.json", json.dumps({"packs": [], "verify": {**verify, **more}}))
 
