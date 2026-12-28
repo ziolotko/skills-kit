@@ -4,7 +4,7 @@
 
 1. **Is it a real key?** Judge by its place and name: a sample in a test or a public identifier isn't one. When unsure, treat it as real.
 2. **Where did it get to?**
-   - `not committed yet` — propose to move it out of the code: a local file git ignores, or the keychain.
+   - `not committed yet` — it has to leave the code: into a local file git ignores, or the keychain. If you put it there in this task, do it yourself.
    - `in commit …` — see whether the commit was pushed: `git branch -r --contains <commit>`.
 3. **Say what follows:**
    - **Pushed**: the key is stolen. The author has to replace it at the service it belongs to, first of all. Deleting the line, or the repository, doesn't help.
