@@ -36,6 +36,7 @@
     },
     "names": {
       "files": ["**/*.md"],
+      "advice": true,
       "run": [
         "python3", "-I", "{kit}/swift/tools/check-names.py",
         "--code", ".", "--known", "{kit}/swift/skills/review/known-names.txt", "--docs", "{files}"

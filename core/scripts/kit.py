@@ -21,6 +21,7 @@ A project chooses in `.claude/kit.json`:
   ignore  path prefixes a review skips
   unread  more globs of files no reviewer reads
   docs    folders where the documents a lens names may be (default: the root and `docs`)
+  verify  how the project is built and tested (see the verify skill's `verify.py`)
 
 The packs' rules are copied into the project, as `.claude/rules/<pack>/`: Claude Code never loads a rule with `paths`
 through a link that leads out of the project. `Project.rule_copies()` says how each copy stands.
@@ -37,7 +38,7 @@ RULES = ".claude/rules"
 # Beside a pack's copied rules: the hash of each file as it was copied. It tells a newer kit from an edit made here.
 RECORD = ".from-kit.json"
 PACK_FIELDS = {"description", "detect", "ask", "needs", "extensions", "ignore", "unread", "declares", "tools"}
-SETTINGS_FIELDS = {"packs", "tools", "ignore", "unread", "docs"}
+SETTINGS_FIELDS = {"packs", "tools", "ignore", "unread", "docs", "verify"}
 TOOL_FIELDS = {"files", "skips", "run", "fix"}
 
 GLOB_PART = re.compile(r"\*\*/|\*\*|\*|[^*]+")
@@ -64,7 +65,7 @@ def read_json(path: pathlib.Path, fields: "set[str]") -> dict:
     unknown = sorted(set(content) - fields)
     if unknown:
         raise KitError(f"{path}: unknown field {', '.join(unknown)}; it knows {', '.join(sorted(fields))}")
-    for field in fields - {"tools", "description", "ask", "declares"}:
+    for field in fields - {"tools", "description", "ask", "declares", "verify"}:
         value = content.get(field, [])
         if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
             raise KitError(f"{path}: `{field}` must be a list of strings")
@@ -208,9 +209,11 @@ class Project:
                 else:
                     raise KitError(f"{source}: `{name}` must be an object, or false to switch it off")
         for name, tool in tools.items():
-            unknown = sorted(set(tool) - TOOL_FIELDS)
+            unknown = sorted(set(tool) - TOOL_FIELDS - {"advice"})
             if unknown:
                 raise KitError(f"tool `{name}`: unknown field {', '.join(unknown)}")
+            if not isinstance(tool.get("advice", False), bool):
+                raise KitError(f"tool `{name}`: `advice` must be true or false")
             for field in TOOL_FIELDS:
                 value = tool.get(field)
                 if value is None and field in ("skips", "fix"):

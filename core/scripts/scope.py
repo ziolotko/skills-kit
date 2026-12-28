@@ -9,6 +9,7 @@ from kit import RECORD, RULES, KitError, Project
 
 MARKER = ".claude/review/.last-review"
 WORK = ".claude/review/.scope"
+VERIFY = ".claude/verify"
 RELATED_FILES = 30
 SOURCE_BYTES = 1_000_000
 
@@ -23,7 +24,7 @@ def filtered(project: Project, files: "list[str]") -> "list[str]":
     folders = {name for pack in project.packs.values() for name in pack.get("ignore", [])}
     copies = {f"{RULES}/{copy}" for copy in project.rule_copies()}
     copies |= {f"{RULES}/{pack}/{RECORD}" for pack in project.pack_names}
-    prefixes = [prefix.rstrip("/") for prefix in [WORK, MARKER, *project.settings.get("ignore", [])]]
+    prefixes = [prefix.rstrip("/") for prefix in [WORK, MARKER, VERIFY, *project.settings.get("ignore", [])]]
     return sorted(
         file
         for file in set(files)

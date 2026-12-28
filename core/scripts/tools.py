@@ -10,6 +10,7 @@ A tool, in a pack's `pack.json` or the project's `kit.json`:
           scope, `{folders:Package.swift}` the nearest folders above them that hold a `Package.swift`, `{kit}`
           the kit's folder, and `{cache}` a folder outside it for what a tool builds
   fix     optional: the command that repairs what it can
+  advice  optional: true when its findings need judgement. The verify skill shows them and doesn't fail
 """
 import concurrent.futures
 import pathlib
